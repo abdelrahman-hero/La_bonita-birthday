@@ -115,7 +115,6 @@
   .video-msg { display:none; background:#fff0f6; border:2px dashed #ff9ec3; border-radius:18px; padding:22px 14px; color:#c2477a; font-weight:700; line-height:2; }
 
   /* final */
-  .final-yay { font-family:'Marhey',cursive; font-size:2.4rem; color:#ff2e88; text-shadow:0 3px 0 #ffd3e6; }
   .final-card { background:#fff5f8; border:2px solid #ffd9e8; border-radius:20px; padding:18px; margin:16px 0; text-align:right; }
   .final-row { display:flex; align-items:center; gap:10px; padding:8px 4px; font-weight:700; color:#7c3f5c; font-size:1.05rem; }
   .final-row .ic { font-size:1.4rem; }
@@ -127,6 +126,11 @@
   .dot.on { background:#ff2e88; transform:scale(1.35); }
 
   #confetti { position:fixed; inset:0; pointer-events:none; z-index:5; }
+
+  .no-tease { color:#d81159; font-weight:800; font-size:1.02rem; margin:4px 0 10px; }
+  .no-message { position:fixed; z-index:20; top:18px; left:50%; transform:translateX(-50%) translateY(-10px); background:#d81159; color:#fff; font-weight:800; font-size:1rem; padding:10px 18px; border-radius:999px; box-shadow:0 8px 24px rgba(216,17,89,.28); opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; white-space:nowrap; }
+  .no-message.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #noBtn { touch-action:none; user-select:none; -webkit-user-select:none; }
 </style>
 </head>
 <body>
@@ -140,10 +144,12 @@
     <span class="sticker">🌸</span>
     <h1>يا <span class="name">انتصار</span>…<br>عندي ليك سؤال مهم شديد!</h1>
     <p class="sub">مستعدة؟ خدي نفس عميق… السؤال ده ممكن يغير مزاجك كلو 😌</p>
+    <p class="no-tease">جربي دوسي لا 😂</p>
     <div class="answers">
       <button class="btn" id="yesBtn">نعم مستعدة 💖</button>
       <button class="btn-ghost" id="noBtn">لا 🙈</button>
     </div>
+    <div class="no-message" id="noMessage" role="status" aria-live="polite">غير نعم ما عندك حل 😂😂</div>
   </section>
 
   <!-- 2. التقويم -->
@@ -187,7 +193,6 @@
 
   <!-- 5. النهاية -->
   <section class="screen" data-i="4">
-    <div class="final-yay">ياااي!! 🎂💖</div>
     <div class="final-card">
       <div class="final-row"><span class="ic">🌟</span><span>المناسبة: عيد ميلاد <b>انتصار</b></span></div>
       <div class="final-row"><span class="ic">📅</span><span>التاريخ: الخميس ٣ ديسمبر ٢٠٢٦</span></div>
@@ -235,30 +240,38 @@
 
   /* dodging No button */
   const noBtn=document.getElementById('noBtn');
+  const noMessage=document.getElementById('noMessage');
   const noTexts=['لا 🙈','متأكدة؟ 😳','فكري كويس 🥺','مستحيل! 😜','يا زول اضغطي نعم 😂','خلاص استسلمي 💕'];
-  let dodges=0, side=0;
+  let dodges=0, side=0, messageTimer;
+  noBtn.setAttribute('aria-disabled','true');
+  noBtn.tabIndex=-1;
   function dodge(e){
     e.preventDefault();
+    if(e.stopImmediatePropagation) e.stopImmediatePropagation();
     dodges++;
     noBtn.textContent=noTexts[Math.min(dodges,noTexts.length-1)];
     noBtn.style.position='fixed'; noBtn.style.zIndex=10;
-    const pad=30, w=noBtn.offsetWidth, h=noBtn.offsetHeight;
-    const hops=2+Math.floor(Math.random()*2);
+    noMessage.classList.add('show');
+    clearTimeout(messageTimer);
+    messageTimer=setTimeout(()=>noMessage.classList.remove('show'),1900);
+    const pad=12, w=noBtn.offsetWidth, h=noBtn.offsetHeight;
+    const maxX=Math.max(pad,window.innerWidth-w-pad);
+    const maxY=Math.max(pad,window.innerHeight-h-pad);
+    const hops=3+Math.floor(Math.random()*3);
     let i=0;
     (function hop(){
       side=1-side;
-      const jitter=Math.random()*Math.min(120,window.innerWidth*0.2)*(side?-1:1);
-      const x=(side? window.innerWidth-w-pad : pad)+jitter;
-      const y=window.innerHeight*0.15+Math.random()*(window.innerHeight*0.6-h);
-      noBtn.style.left=Math.max(10,Math.min(window.innerWidth-w-10,x))+'px';
-      noBtn.style.top=y+'px';
-      noBtn.style.transform='scale('+Math.max(.55,1-dodges*0.05)+') rotate('+(Math.random()*16-8)+'deg)';
-      if(++i<hops) setTimeout(hop,160);
+      noBtn.style.left=(pad+Math.random()*Math.max(0,maxX-pad))+'px';
+      noBtn.style.top=(pad+Math.random()*Math.max(0,maxY-pad))+'px';
+      noBtn.style.transform='scale('+Math.max(.65,1-dodges*.025)+') rotate('+(Math.random()*24-12)+'deg)';
+      if(++i<hops) setTimeout(hop,110);
     })();
   }
-  noBtn.addEventListener('mouseenter',dodge);
+  noBtn.addEventListener('pointerenter',dodge);
+  noBtn.addEventListener('pointerdown',dodge);
   noBtn.addEventListener('touchstart',dodge,{passive:false});
-  noBtn.addEventListener('click',dodge);
+  noBtn.addEventListener('click',dodge,true);
+  noBtn.addEventListener('keydown',dodge,true);
 
   document.getElementById('yesBtn').addEventListener('click',next);
 
