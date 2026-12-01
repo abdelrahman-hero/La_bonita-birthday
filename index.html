@@ -236,18 +236,25 @@
   /* dodging No button */
   const noBtn=document.getElementById('noBtn');
   const noTexts=['لا 🙈','متأكدة؟ 😳','فكري كويس 🥺','مستحيل! 😜','يا زول اضغطي نعم 😂','خلاص استسلمي 💕'];
-  let dodges=0;
+  let dodges=0, side=0;
   function dodge(e){
     e.preventDefault();
-    const pad=20, w=noBtn.offsetWidth, h=noBtn.offsetHeight;
-    const x=pad+Math.random()*(window.innerWidth-w-pad*2);
-    const y=window.innerHeight*0.25+Math.random()*(window.innerHeight*0.55-h);
-    noBtn.style.position='fixed';
-    noBtn.style.left=x+'px'; noBtn.style.top=y+'px';
-    noBtn.style.zIndex=10;
     dodges++;
     noBtn.textContent=noTexts[Math.min(dodges,noTexts.length-1)];
-    if(dodges>=6){ noBtn.style.transform='scale('+Math.max(.5,1-dodges*0.06)+')'; }
+    noBtn.style.position='fixed'; noBtn.style.zIndex=10;
+    const pad=30, w=noBtn.offsetWidth, h=noBtn.offsetHeight;
+    const hops=2+Math.floor(Math.random()*2);
+    let i=0;
+    (function hop(){
+      side=1-side;
+      const jitter=Math.random()*Math.min(120,window.innerWidth*0.2)*(side?-1:1);
+      const x=(side? window.innerWidth-w-pad : pad)+jitter;
+      const y=window.innerHeight*0.15+Math.random()*(window.innerHeight*0.6-h);
+      noBtn.style.left=Math.max(10,Math.min(window.innerWidth-w-10,x))+'px';
+      noBtn.style.top=y+'px';
+      noBtn.style.transform='scale('+Math.max(.55,1-dodges*0.05)+') rotate('+(Math.random()*16-8)+'deg)';
+      if(++i<hops) setTimeout(hop,160);
+    })();
   }
   noBtn.addEventListener('mouseenter',dodge);
   noBtn.addEventListener('touchstart',dodge,{passive:false});
